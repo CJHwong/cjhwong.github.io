@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Technology Adoption Curve, Twenty Years On</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,400..700&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F2ECDF;
+    --paper-2:#EBE3D2;
+    --panel:#F7F2E7;
+    --ink:#211C16;
+    --ink-soft:#5B5346;
+    --ink-faint:#8A8071;
+    --line:#D9CFBB;
+    --line-strong:#C7BBA1;
+    --vermillion:#C7421F;
+    --vermillion-deep:#9E2E12;
+
+    --s-innov:#C7421F;
+    --s-early:#CE8A2A;
+    --s-emaj:#6F8A36;
+    --s-lmaj:#1E5E5A;
+    --s-lag:#566A78;
+
+    --serif:"Newsreader",Georgia,serif;
+    --display:"Fraunces",Georgia,serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+    --maxw:1180px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;scroll-padding-top:74px;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--serif);
+    font-size:18px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  /* paper grain */
+  body::before{
+    content:"";
+    position:fixed;inset:0;z-index:9999;pointer-events:none;
+    opacity:.045;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  ::selection{background:var(--vermillion);color:var(--paper);}
+
+  a{color:inherit;}
+  h1,h2,h3,h4{margin:0;font-weight:400;}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px;}
+
+  .mono{font-family:var(--mono);}
+  .kicker{
+    font-family:var(--mono);
+    font-size:12px;letter-spacing:.28em;text-transform:uppercase;
+    color:var(--vermillion);font-weight:500;
+  }
+
+  /* ---------- nav ---------- */
+  nav{
+    position:sticky;top:0;z-index:100;
+    background:color-mix(in srgb,var(--paper) 88%,transparent);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex;align-items:center;justify-content:center;height:56px;}
+  .navlinks{display:flex;gap:8px;}
+  /* section links; the active one becomes a pill styled like the timeline year indicator */
+  .navlinks a{
+    font-family:var(--mono);font-size:12px;letter-spacing:.08em;
+    text-transform:uppercase;text-decoration:none;color:var(--ink-soft);
+    padding:5px 12px;border-radius:100px;transition:color .2s,background .2s;
+  }
+  .navlinks a:hover{color:var(--ink);}
+  .navlinks a.active{
+    background:var(--vermillion);color:#fff;font-weight:600;
+    box-shadow:0 5px 14px -5px rgba(199,66,31,.7);
+  }
+  .navlinks a.active:hover{color:#fff;}
+  @media(max-width:680px){
+    .navlinks{gap:4px;}
+    .navlinks a:not(.active){display:none;}
+  }
+
+  /* ---------- hero ---------- */
+  header.hero{position:relative;padding:90px 0 70px;overflow:hidden;}
+  .hero-bg{position:absolute;inset:0;z-index:0;opacity:.5;pointer-events:none;}
+  .hero-bg svg{position:absolute;right:-6%;top:4%;width:70%;height:auto;}
+  .hero .wrap{position:relative;z-index:1;}
+  .hero .kicker{display:block;margin-bottom:22px;}
+  h1.title{
+    font-family:var(--display);
+    font-optical-sizing:auto;
+    font-weight:300;
+    font-size:clamp(2.9rem,9.2vw,7.6rem);
+    line-height:.94;
+    letter-spacing:-.02em;
+    max-width:14ch;
+  }
+  h1.title em{font-style:italic;color:var(--vermillion);font-weight:400;}
+  .deck{
+    font-family:var(--serif);
+    font-size:clamp(1.15rem,2.4vw,1.6rem);
+    line-height:1.45;
+    color:var(--ink-soft);
+    max-width:46ch;
+    margin:34px 0 0;
+    font-weight:300;
+  }
+
+  .lead-grid{
+    display:grid;grid-template-columns:1.4fr 1fr;gap:48px;
+    margin-top:64px;padding-top:42px;border-top:1px solid var(--line);
+  }
+  .lead-grid p{margin:0;font-size:1.22rem;line-height:1.62;color:var(--ink);}
+  blockquote.pull{
+    margin:0;font-family:var(--display);font-weight:300;
+    font-size:1.5rem;line-height:1.34;font-style:italic;
+    color:var(--vermillion-deep);
+    border-left:2px solid var(--vermillion);padding-left:22px;
+  }
+  @media(max-width:760px){.lead-grid{grid-template-columns:1fr;gap:30px;}}
+
+  /* ---------- section frame ---------- */
+  section.band{padding:88px 0;position:relative;}
+  /* divider constrained to the content column so it never crosses the background margins */
+  section.band::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:calc(min(100%, var(--maxw)) - 56px);height:1px;background:var(--line);}
+  .sec-head{display:flex;align-items:baseline;gap:18px;margin-bottom:8px;}
+  .sec-num{font-family:var(--mono);font-size:13px;color:var(--vermillion);font-weight:600;}
+  h2.sec-title{
+    font-family:var(--display);font-weight:300;
+    font-size:clamp(2rem,5vw,3.4rem);line-height:1;letter-spacing:-.015em;
+  }
+  .sec-sub{max-width:60ch;color:var(--ink-soft);margin:18px 0 0;font-size:1.1rem;}
+
+  /* ---------- curve ---------- */
+  .curve-shell{
+    margin-top:46px;background:var(--panel);
+    border:1px solid var(--line);border-radius:4px;
+    padding:30px 18px 22px;
+    box-shadow:0 1px 0 var(--line-strong),0 26px 50px -38px rgba(33,28,22,.5);
+  }
+  .curve-scroll{overflow-x:auto;}
+  .curve-svg{width:100%;min-width:720px;height:auto;display:block;}
+  .curve-svg text{font-family:var(--mono);fill:var(--ink-soft);}
+  .stage-pct{font-size:11px;letter-spacing:.04em;}
+  .stage-name{font-size:13px;font-weight:500;letter-spacing:.06em;}
+  .axis-cap{font-size:10.5px;letter-spacing:.22em;fill:var(--ink-faint);text-transform:uppercase;}
+
+  .gpath{fill:none;stroke:var(--ink);stroke-width:2;}
+  .divider{stroke:var(--line-strong);stroke-width:1;stroke-dasharray:2 4;}
+  .mk circle.dot{stroke:var(--paper);stroke-width:2;}
+  .mk text.mk-label{font-family:var(--mono);font-size:12.5px;font-weight:500;fill:var(--ink);pointer-events:none;}
+  .mk line.lead{stroke-width:1;opacity:.55;}
+  .mk{opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s;}
+  .mk.in{opacity:1;transform:none;}
+  .mk:hover circle.dot{r:7;}
+  .mk:hover text.mk-label{fill:var(--vermillion-deep);}
+  .axis-y{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;fill:var(--ink-faint);}
+
+  .curve-tip{
+    position:absolute;z-index:30;pointer-events:none;opacity:0;
+    transform:translate(-50%,-118%);transition:opacity .15s;
+    background:var(--ink);color:var(--paper);border-radius:3px;
+    padding:8px 11px;font-family:var(--mono);font-size:11.5px;line-height:1.45;
+    white-space:nowrap;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);
+  }
+  .curve-tip b{color:#fff;font-weight:600;}
+  .curve-tip .tip-st{color:#E9C9A0;}
+
+  .curve-note{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:8px 26px;margin-top:20px;
+    font-family:var(--mono);font-size:12px;color:var(--ink-soft);
+    border-top:1px solid var(--line);padding-top:16px;
+  }
+  .curve-key{display:flex;flex-wrap:wrap;gap:8px 30px;margin-top:24px;font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);line-height:1.5;}
+  .curve-key b{color:var(--vermillion);font-weight:600;}
+
+  /* ---------- timeline ---------- */
+  .tl{margin-top:42px;position:relative;--play:0;}
+  .tl-axis{
+    display:grid;grid-template-columns:minmax(0,1fr) 1.35fr;gap:30px;
+    align-items:end;padding:12px 0 10px;margin-bottom:6px;
+    border-bottom:1px solid var(--line-strong);
+    position:sticky;top:56px;z-index:20;
+    background:color-mix(in srgb,var(--paper) 90%,transparent);
+    backdrop-filter:blur(7px);
+  }
+  .tl-axis .ax-label{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);}
+  .tl-axright{position:relative;}
+  .tl-ticks{position:relative;height:18px;margin-top:8px;}
+  .tl-ticks span{position:absolute;transform:translateX(-50%);font-family:var(--mono);font-size:11px;color:var(--ink-faint);}
+  /* playhead + year readout in the pinned axis */
+  .ax-play{position:absolute;top:-8px;bottom:-10px;width:2px;background:var(--vermillion);
+    left:calc(var(--play)*100%);box-shadow:0 0 9px var(--vermillion);transition:left .09s linear;}
+  .ax-play .ax-year{position:absolute;top:-27px;left:50%;transform:translateX(-50%);
+    font-family:var(--mono);font-size:13px;font-weight:700;color:#fff;letter-spacing:.03em;
+    background:var(--vermillion);padding:3px 9px;border-radius:4px;white-space:nowrap;
+    box-shadow:0 5px 14px -5px rgba(199,66,31,.7);}
+
+  .tl-row{
+    display:grid;grid-template-columns:minmax(0,1fr) 1.35fr;gap:30px;
+    padding:26px 0;border-bottom:1px solid var(--line);
+    opacity:0;transform:translateY(20px);transition:opacity .6s,transform .6s;
+  }
+  .tl-row.in{opacity:1;transform:none;}
+  .tl-row:hover .bar-solid{filter:brightness(1.06);}
+  .tl-row.reached .tl-no{color:var(--vermillion);}
+  .tl-row.reached .bar{box-shadow:0 7px 20px -10px rgba(33,28,22,.5);}
+
+  .tl-meta .mhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
+  .tl-no{font-family:var(--mono);font-size:13px;color:var(--vermillion);font-weight:600;}
+  .tl-name{font-family:var(--display);font-weight:400;font-size:1.7rem;line-height:1.05;letter-spacing:-.01em;}
+  .tl-years{font-family:var(--mono);font-size:13px;color:var(--ink-faint);margin-top:6px;}
+  .badge{
+    display:inline-block;margin-top:12px;font-family:var(--mono);
+    font-size:11px;letter-spacing:.05em;padding:4px 10px;border-radius:100px;
+    font-weight:500;
+  }
+  .tl-desc{margin:14px 0 0;font-size:1.05rem;line-height:1.55;color:var(--ink);}
+  .tl-quote{
+    margin:14px 0 0;font-style:italic;font-family:var(--display);font-weight:300;
+    font-size:1.08rem;line-height:1.4;color:var(--ink-soft);
+    padding-left:16px;border-left:2px solid currentColor;
+  }
+
+  .tl-track{position:relative;padding-top:6px;min-height:44px;}
+  .tl-track .grid-line{position:absolute;top:0;bottom:0;width:1px;background:var(--line);}
+  /* per-row playhead segment; bleeds into the row gaps so the segments read as one continuous sweep */
+  .tl-track .play-seg{position:absolute;top:-34px;bottom:-34px;width:2px;pointer-events:none;
+    left:calc(var(--play)*100%);background:var(--vermillion);opacity:.42;transition:left .09s linear;}
+  .bar{position:absolute;top:14px;height:30px;border-radius:4px;display:flex;align-items:center;
+    clip-path:inset(0 100% 0 0);transition:clip-path .85s cubic-bezier(.2,.7,.2,1) .15s,box-shadow .3s;}
+  .tl-row.in .bar{clip-path:inset(0 0 0 0);}
+  .bar-solid{height:30px;border-radius:4px 0 0 4px;display:flex;align-items:center;padding-left:11px;}
+  .bar-solid.full{border-radius:4px;}
+  .bar-solid .bnum{font-family:var(--mono);font-size:12px;font-weight:600;color:#fff;}
+  .bar-fade{height:30px;border-radius:0 4px 4px 0;opacity:.26;}
+  @media(max-width:760px){
+    .tl-row{grid-template-columns:1fr;gap:14px;}
+    .tl-axis{display:none;}
+    .tl-track{height:54px;margin-top:6px;}
+    .tl-track .play-seg{display:none;}
+  }
+
+  /* ---------- next: clickable index + featured detail ---------- */
+  .next-md{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.5fr);gap:60px;align-items:start;margin-top:42px;}
+  .next-index{list-style:none;margin:0;padding:0;}
+  .nx-pick{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:baseline;width:100%;text-align:left;
+    background:none;border:none;border-top:1px solid var(--line);cursor:pointer;
+    padding:17px 0 17px 16px;box-shadow:inset 2px 0 0 transparent;
+    font-family:var(--display);font-weight:400;font-size:1.2rem;line-height:1.15;color:var(--ink-soft);
+    transition:color .2s,box-shadow .2s;}
+  .next-index li:first-child .nx-pick{border-top:none;}
+  .nx-pick .nx-no{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--ink-faint);transition:color .2s;}
+  .nx-pick:hover{color:var(--ink);}
+  .nx-pick[aria-current="true"]{color:var(--vermillion);box-shadow:inset 2px 0 0 var(--vermillion);}
+  .nx-pick[aria-current="true"] .nx-no{color:var(--vermillion);}
+  .next-detail{position:sticky;top:96px;min-height:248px;transition:opacity .25s ease;}
+  .nd-no{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--vermillion);letter-spacing:.1em;}
+  .nd-title{font-family:var(--display);font-weight:300;font-size:clamp(1.8rem,3.6vw,2.85rem);line-height:1.03;letter-spacing:-.015em;margin:14px 0 22px;}
+  .nd-desc{font-family:var(--serif);font-size:1.28rem;line-height:1.5;color:var(--ink-soft);max-width:36ch;}
+  @media(max-width:760px){
+    .next-md{grid-template-columns:1fr;gap:20px;}
+    .next-detail{position:static;min-height:0;}
+  }
+
+  /* ---------- glossary ---------- */
+  .gl-controls{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;margin-top:40px;}
+  .gl-search{position:relative;flex:1;min-width:240px;}
+  .gl-search input{
+    width:100%;font-family:var(--mono);font-size:14px;color:var(--ink);
+    background:var(--panel);border:1px solid var(--line-strong);border-radius:3px;
+    padding:13px 16px 13px 40px;outline:none;transition:.2s;
+  }
+  .gl-search input:focus{border-color:var(--vermillion);}
+  .gl-search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--ink-faint);}
+  .gl-count{font-family:var(--mono);font-size:12px;color:var(--ink-faint);white-space:nowrap;}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;}
+  .chip{
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;
+    padding:7px 13px;border:1px solid var(--line-strong);border-radius:100px;
+    background:transparent;color:var(--ink-soft);cursor:pointer;transition:.18s;white-space:nowrap;
+  }
+  .chip:hover{border-color:var(--ink);color:var(--ink);}
+  .chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+
+  .gl-group{margin-top:48px;}
+  .gl-group.hide{display:none;}
+  .gl-group h3{
+    font-family:var(--display);font-weight:400;font-size:1.6rem;
+    display:flex;align-items:baseline;gap:14px;
+    padding-bottom:12px;border-bottom:1px solid var(--line-strong);
+  }
+  .gl-group h3 .gc{font-family:var(--mono);font-size:12px;color:var(--ink-faint);font-weight:400;}
+  .gl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));}
+  /* hairline grid via collapsing borders, so a partial last row leaves no filled block */
+  .term{background:var(--paper);padding:18px 20px;transition:background .18s;
+    border:1px solid var(--line);margin:0 -1px -1px 0;}
+  .term.hide{display:none;}
+  .term:hover{background:var(--panel);}
+  .term h4{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--vermillion-deep);letter-spacing:-.01em;}
+  .term p{margin:8px 0 0;font-size:.98rem;line-height:1.5;color:var(--ink);}
+  .term p code{font-family:var(--mono);font-size:.84em;background:var(--paper-2);padding:1px 5px;border-radius:3px;}
+
+  .reads{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+  .reads.hide{display:none;}
+  .read{display:flex;gap:12px;font-size:.92rem;line-height:1.45;}
+  .read .rk{font-family:var(--mono);color:var(--vermillion);font-size:12px;padding-top:3px;}
+  .read a{font-weight:500;text-decoration:none;border-bottom:1px solid var(--line-strong);color:var(--ink);}
+  .read a:hover{border-color:var(--vermillion);}
+  .read .ra{color:var(--ink-faint);font-style:italic;}
+  .read .rn{color:var(--ink-soft);}
+  .reads-title{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);margin:38px 0 4px;}
+  .reads-title.hide{display:none;}
+  .gl-empty{font-family:var(--mono);color:var(--ink-faint);padding:30px 0;display:none;}
+  .gl-group{opacity:0;transform:translateY(22px);transition:opacity .7s,transform .7s;}
+  .gl-group.shown{opacity:1;transform:none;}
+
+  /* ---------- scroll chrome: progress, dot-grid field, hero numeral ---------- */
+  #progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:200;
+    background:var(--vermillion);transform:scaleX(0);transform-origin:0 50%;
+    transition:transform .08s linear;will-change:transform;}
+  /* background: warm gradient wash + scroll-driven hue drift */
+  #bgfield{position:fixed;inset:-14% -8%;z-index:-1;pointer-events:none;}
+  .bg-wash{position:absolute;inset:0;
+    background:
+      radial-gradient(150% 90% at 50% -20%, rgba(206,138,42,.06), transparent 60%),
+      radial-gradient(150% 90% at 50% 120%, rgba(199,66,31,.03), transparent 60%);
+    animation:washGlow 24s ease-in-out infinite alternate;}
+  @keyframes washGlow{from{opacity:.8;}to{opacity:1;}}
+  /* hue-drift: flat, even, low tint that shifts warm (innovator) -> cool (laggard) with scroll */
+  #bghue{position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--huecolor,transparent);}
+
+  @media(prefers-reduced-motion:reduce){
+    *{scroll-behavior:auto;}
+    .anim,.tl-row,.gl-group{opacity:1!important;transform:none!important;transition:none!important;}
+    .bar{clip-path:none!important;transition:box-shadow .3s!important;}
+    .ax-play,.play-seg{box-shadow:none;}
+    .hero-bg{transform:none!important;}
+    .bg-wash{animation:none!important;}
+  }
+
+
+  /* hero load animation */
+  .anim{opacity:0;transform:translateY(22px);}
+  .anim.go{opacity:1;transform:none;transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="bgfield" aria-hidden="true"><div class="bg-wash"></div></div>
+<div id="bghue" aria-hidden="true"></div>
+
+<nav>
+  <div class="wrap">
+    <div class="navlinks">
+      <a href="#curve" data-sec="curve">The Curve</a>
+      <a href="#timeline" data-sec="timeline">Timeline</a>
+      <a href="#next" data-sec="next">What's Next</a>
+      <a href="#glossary" data-sec="glossary">Glossary</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-bg" aria-hidden="true">
+    <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet">
+      <path id="heroCurve" d="" fill="none" stroke="#C7421F" stroke-width="1.5" opacity="0.5"/>
+    </svg>
+  </div>
+  <div class="wrap">
+    <h1 class="title anim">The Technology <em>Adoption Curve,</em> Twenty Years On</h1>
+    <p class="deck anim">Two decades of software's biggest ideas, plotted from the frontier to the mainstream on the bell curve that explains how every technology spreads.</p>
+
+    <div class="lead-grid anim">
+      <p>The same pattern repeats with every new technology: a handful of innovators try it first, early adopters follow, and the rest of the industry arrives only once it is proven. Watch where an idea sits on that curve and you can read its future.</p>
+      <blockquote class="pull">Trends are not called correctly by clairvoyance. They are read from the curve.</blockquote>
+    </div>
+  </div>
+</header>
+
+<!-- ============ CURVE ============ -->
+<section class="band" id="curve">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <h2 class="sec-title">One curve, eight bets</h2>
+    </div>
+    <p class="sec-sub">Everett Rogers split any new technology's audience into five groups by how soon they adopt. Plotting two decades of major ideas onto that curve shows something quietly useful: the newer the technology, the further left it sits. Today's frontier is yesterday's air we breathe.</p>
+
+    <div class="curve-shell">
+      <div class="curve-scroll">
+        <div style="position:relative;">
+          <svg class="curve-svg" id="curveSvg" viewBox="0 0 1000 470" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Technology adoption bell curve with eight eras plotted by adoption stage"></svg>
+          <div class="curve-tip" id="curveTip"></div>
+        </div>
+      </div>
+      <div class="curve-key">
+        <span><b>&#9679; Each dot</b> a technology, placed by how far it has spread</span>
+        <span><b>Band %</b> that group's share of all adopters</span>
+        <span><b>Hover a dot</b> for its years and stage</span>
+      </div>
+      <div class="curve-note">
+        <span>&larr; FRONTIER &nbsp; innovators &amp; early adopters</span>
+        <span>mainstream &amp; sunset &nbsp; laggards &rarr;</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TIMELINE ============ -->
+<section class="band" id="timeline">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <h2 class="sec-title">Two decades, eight movements</h2>
+    </div>
+    <p class="sec-sub">The same eras laid out in time. Solid bars mark the years each idea was the frontier of the conversation; the faded tail is the relevance that lingered long after the hype moved on.</p>
+
+    <div class="tl">
+      <div class="tl-axis">
+        <div class="ax-label">Era / status</div>
+        <div class="tl-axright">
+          <div class="ax-label" style="margin-bottom:8px;">Coverage span &middot; 2006 &rarr; 2026</div>
+          <div class="tl-ticks" id="tlTicks">
+            <div class="ax-play"><span class="ax-year" id="axYear">2006</span></div>
+          </div>
+        </div>
+      </div>
+      <div id="tlRows"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NEXT ============ -->
+<section class="band" id="next">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <h2 class="sec-title">What to watch next</h2>
+    </div>
+    <p class="sec-sub">AI engineering and agents are likely to follow the microservices arc: enthusiasm first, then a more honest reckoning. Five sub-threads are already forming underneath it. Pick one.</p>
+    <div class="next-md">
+      <ul class="next-index" id="nextIndex"></ul>
+      <div class="next-detail" id="nextDetail" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GLOSSARY ============ -->
+<section class="band" id="glossary">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <h2 class="sec-title">The field vocabulary</h2>
+    </div>
+    <p class="sec-sub">The working language a practitioner accumulates across these twenty years, with the canon worth reading behind each section. Search it, or filter by domain.</p>
+
+    <div class="gl-controls">
+      <label class="gl-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="glSearch" placeholder="search terms, e.g. idempotency, canary, JWT..." autocomplete="off" spellcheck="false">
+      </label>
+      <span class="gl-count" id="glCount"></span>
+    </div>
+    <div class="chips" id="glChips"></div>
+    <div id="glGroups"></div>
+    <div class="gl-empty" id="glEmpty">No terms match that search.</div>
+  </div>
+</section>
+
+<script>
+/* ---------- data ---------- */
+const STAGES = {
+  innov:{name:"Innovators",     pct:"2.5%",  color:"#C7421F"},
+  early:{name:"Early Adopters", pct:"13.5%", color:"#CE8A2A"},
+  emaj: {name:"Early Majority", pct:"34%",   color:"#6F8A36"},
+  lmaj: {name:"Late Majority",  pct:"34%",   color:"#1E5E5A"},
+  lag:  {name:"Laggards",       pct:"16%",   color:"#566A78"}
+};
+
+const ERAS = [
+  {num:1,name:"Agile",start:2006,peakEnd:2009,present:true,z:1.45,stage:"lmaj",status:"Late majority → laggard",
+   desc:"A foundational shift in how teams work. It won so completely that the term lost its specificity. The late majority and laggards now treat it as the default way to work.",
+   quote:"Agile and DevOps practices have become so integrated into industry standards that they are now the air that we breathe."},
+  {num:2,name:"SOA",start:2006,peakEnd:2010,present:true,z:2.05,stage:"lag",status:"Laggard brand · living problem",
+   desc:"The original concept faded, but the architectural questions it raised never left. They resurfaced inside microservices and the service mesh.",
+   quote:"The SOA brand is now a laggard. Still, the architectural problems it described remain central."},
+  {num:3,name:"Cloud",start:2008,peakEnd:2014,present:true,z:0.72,stage:"lmaj",status:"Late majority",
+   desc:"Coverage began as the platform shift took hold. The frontier has since moved on to FinOps, multi-region resilience, and sustainability."},
+  {num:4,name:"DevOps",start:2010,peakEnd:2016,present:true,z:0.25,stage:"lmaj",status:"Early → late majority",
+   desc:"A cultural shift before it was a toolchain. It matured into platform engineering and product thinking about internal tooling."},
+  {num:5,name:"Containers & Kubernetes",start:2014,peakEnd:2020,present:true,z:-0.1,stage:"emaj",status:"Early → late majority",
+   desc:"Adoption moved faster here than almost anywhere. The conversation now runs to service mesh, eBPF, and edge computing."},
+  {num:6,name:"Microservices",start:2014,peakEnd:2021,present:true,z:0.95,stage:"lmaj",status:"Late majority",
+   desc:"After the early enthusiasm came an honest reckoning about decomposition, and renewed interest in modular alternatives."},
+  {num:7,name:"ML Engineering",start:2014,peakEnd:2021,present:true,z:-0.6,stage:"emaj",status:"Early majority",
+   desc:"The shift from research notebooks to a production discipline. Integrating data is still the hard, unglamorous part.",
+   quote:"Building a production machine learning infrastructure has challenged practitioners since the early days."},
+  {num:8,name:"AI Engineering & Agents",start:2023,peakEnd:2026,present:false,z:-2.4,stage:"innov",status:"Innovator / early adopter",
+   desc:"The current frontier: governance, voice agents, and multi-agent systems. It is likely to follow the microservices arc, enthusiasm first, then realism."}
+];
+
+const CATS = [
+  ["git","Git & Version Control"],["sdlc","SDLC & Team Process"],["review","Code Review"],
+  ["test","Testing"],["cicd","CI/CD & Deploy"],["arch","Design & Architecture"],
+  ["dist","Concurrency & Distributed Systems"],["db","Databases"],["api","APIs & HTTP"],
+  ["obs","Observability"],["linux","Linux & Toolchain"],["sec","Security"],["career","Career & Communication"]
+];
+
+const GLOSSARY = [
+  ["git","commit","A snapshot of your changes. Should be logical, not chronological (\"fix typo\" then \"fix another typo\" = one commit)."],
+  ["git","branch","A parallel line of development. Cheap to create, cheap to delete."],
+  ["git","rebase","Rewrite your branch's history so it sits cleanly on top of main. Prefer this over merge commits for feature branches."],
+  ["git","merge conflict","When two branches changed the same line. Resolve by picking one, combining both, or rewriting."],
+  ["git","PR (Pull Request)","A request to merge your branch into main. The unit of code review."],
+  ["git","draft PR","A PR marked as \"not ready yet.\" For getting early feedback."],
+  ["git","stacked PR","A chain of PRs where each depends on the previous one. For large features that need incremental review."],
+  ["git","squash","Combine multiple commits into one. Useful before merging a messy feature branch."],
+  ["git","stash","Shelve uncommitted changes and revert to a clean working directory. `git stash pop` brings them back. Use it when you need to switch branches but aren't ready to commit."],
+  ["git","cherry-pick","Apply a specific commit from one branch to another. Useful when you need one fix in two places but can't merge the whole branch."],
+  ["git","force push","Overwrite the remote branch with your local one. Necessary after rebasing a shared branch. Also the #1 way to lose your teammate's commits if you don't know what you're doing."],
+  ["git","bisect","Binary-search through git history to find which commit introduced a bug. `git bisect start`, `git bisect good`, `git bisect bad`."],
+  ["git","reflog","A log of everything HEAD has pointed to. Your undo button when you screw up a rebase."],
+  ["git","worktree","Multiple working directories from one repo. Useful for working on two branches at once without stashing."],
+  ["git","CODEOWNERS","A file that maps directories to the people who must approve changes to them."],
+
+  ["sdlc","SDLC","Plan → design → implement → test → deploy → maintain. The loop, not a waterfall."],
+  ["sdlc","agile","Iterative development in short cycles. The alternative to spending six months designing, then discovering the requirements were wrong."],
+  ["sdlc","scrum","A specific agile framework with roles (scrum master, product owner) and ceremonies (standup, sprint planning, retro)."],
+  ["sdlc","sprint","A fixed timebox (usually 1-2 weeks) where a team commits to completing a set of work."],
+  ["sdlc","standup","Daily 15-minute sync. Three questions: what did you do yesterday, what are you doing today, what's blocking you."],
+  ["sdlc","retro","End-of-sprint meeting discussing what went well, what went wrong, and what to change."],
+  ["sdlc","story point","A relative estimate of effort, not time. \"This is about twice as hard as that thing we already did.\""],
+  ["sdlc","velocity","How many story points a team completes per sprint on average. Used for forecasting, not performance evaluation."],
+  ["sdlc","backlog","The list of things to build. Constantly reprioritized. Items at the bottom may never get built."],
+  ["sdlc","acceptance criteria (AC)","A checklist of conditions that must be true for a ticket to be \"done.\""],
+  ["sdlc","ticket / issue","A unit of tracked work. Contains: what, why, AC, and sometimes technical notes."],
+  ["sdlc","epic","A large body of work spanning multiple sprints, broken down into smaller tickets."],
+  ["sdlc","blocker","Something preventing work from progressing. A good standup answer."],
+  ["sdlc","spike","A timeboxed research task to answer a specific technical question. Not for building, for learning."],
+  ["sdlc","refinement / grooming","Regular session where the team clarifies, estimates, and prioritizes backlog items before they land in a sprint."],
+  ["sdlc","tech spec / design doc","A written plan for a feature or system change before coding starts. Forces you to think through trade-offs and get alignment."],
+  ["sdlc","waterfall","The pre-agile model: finish each phase before moving to the next. Know the term because people still argue about it."],
+
+  ["review","CL (Change List)","Google's term for a PR. You'll see this in Google's eng practices docs."],
+  ["review","nit / nitpick","A minor, non-blocking suggestion. Prefix with \"nit:\" to signal the author can take it or leave it."],
+  ["review","OWNERS file","Defines who must approve changes to a directory. Enforced by tooling, not convention."],
+  ["review","LGTM","Looks Good To Me. Approval shorthand."],
+  ["review","+1 / +2","Approval (+1) versus qualified approval (+2, common in some workflows)."],
+  ["review","ship-review-iterate","The philosophy that \"good enough now\" beats \"perfect later.\" Approve if the CL improves the codebase even if it's not perfect."],
+  ["review","dogfooding","Using your own product internally before shipping it to users."],
+
+  ["test","unit test","Tests a single function or class in isolation. Fast, precise, cheap."],
+  ["test","integration test","Tests that multiple components work together. Slower, broader, catches wiring bugs."],
+  ["test","end-to-end (e2e) test","Tests the full system as a user would use it. Slowest, most expensive, catches real-world breakage."],
+  ["test","smoke test","A quick, shallow test that answers one question: is the system on fire? Run it first."],
+  ["test","testing pyramid","Lots of unit tests, fewer integration tests, very few e2e tests. The cost/speed ratio dictates the shape."],
+  ["test","test double","A generic term for fake objects used in tests. Includes mocks, stubs, fakes, spies."],
+  ["test","mock","A test double that records calls and lets you assert whether it was called with given arguments."],
+  ["test","stub","A test double that returns predetermined answers, no recording."],
+  ["test","fake","A working but simplified implementation, such as an in-memory database."],
+  ["test","TDD","Test-Driven Development. Write the test first, watch it fail, then write the code to make it pass."],
+  ["test","AAA pattern","Arrange, Act, Assert. The three phases of a well-structured test. If you can't tell which lines are which, the test is doing too much."],
+  ["test","regression","A bug where something that previously worked is now broken."],
+  ["test","flaky test","A test that sometimes passes and sometimes fails without code changes. Worse than no test; it trains you to ignore failures."],
+  ["test","code coverage","Percentage of lines/branches hit by tests. High coverage ≠ good tests. Low coverage = blind spots."],
+
+  ["cicd","CI","Continuous Integration. Automatically build and test every commit. Catches breakage fast."],
+  ["cicd","CD","Continuous Delivery: every passing build is deployable. Continuous Deployment: every passing build goes to prod automatically."],
+  ["cicd","trunk-based development","Everyone commits to one branch at least daily. Feature branches live less than a day. The alternative to long-lived branches and merge hell."],
+  ["cicd","pipeline","The automated gauntlet every change runs through: build, test, scan, deploy. If it's not in the pipeline, it doesn't happen."],
+  ["cicd","artifact","The immutable binary or image that flows through the pipeline. Build once, deploy many times."],
+  ["cicd","canary deploy","Roll out to a small percentage of users first, watch metrics, then ramp up."],
+  ["cicd","blue-green deploy","Two identical environments. Deploy to the inactive one, switch traffic, keep the old one as rollback."],
+  ["cicd","rollback","Reverting to a previous known-good version. Must be fast and boring."],
+  ["cicd","feature flag","A config toggle that turns a feature on/off without redeploying. Decouples deploy from release."],
+  ["cicd","environment","A running instance of the system: dev, staging, production. They should differ only in config, never in code."],
+
+  ["arch","SOLID","Five OOP principles. The one that matters day-to-day: Dependency Inversion, depend on abstractions, not concretions."],
+  ["arch","DRY","Don't Repeat Yourself. Don't duplicate logic, but don't prematurely deduplicate either. Three copies might be fine; the fourth is the signal."],
+  ["arch","KISS","Keep It Simple, Stupid. The simplest solution that works. No, simpler than that."],
+  ["arch","YAGNI","You Ain't Gonna Need It. Don't build for hypothetical future requirements."],
+  ["arch","composition over inheritance","Compose objects from smaller ones rather than building deep class hierarchies. Inheritance is a tight coupling you can't undo."],
+  ["arch","separation of concerns","Each module has one clear responsibility. A function that formats dates and sends emails is two concerns."],
+  ["arch","technical debt","Shortcuts that save time now but cost more later. Not all debt is bad; like financial debt, it's about whether the investment pays off."],
+  ["arch","refactoring","Changing code structure without changing behavior. Should be covered by tests before you start."],
+  ["arch","abstraction","Hiding complexity behind a simpler interface. A good abstraction reduces cognitive load; a bad one adds it."],
+  ["arch","idempotency","Doing something once has the same result as doing it N times. Critical for APIs and payment systems."],
+  ["arch","stateless vs stateful","Stateless: each request is independent, the server remembers nothing. Stateful: the server holds context between requests. Stateless scales horizontally."],
+  ["arch","cache","A temporary store of expensive-to-fetch data. The two hard problems: knowing when to invalidate, and naming things."],
+  ["arch","legacy code","Code without tests. The term is about test coverage, not age."],
+
+  ["dist","race condition","When output depends on the timing of uncontrollable events. Two threads reading and writing shared state without coordination. Hard to reproduce, harder to fix."],
+  ["dist","deadlock","Two or more processes each waiting for a resource the other holds. Neither can proceed. Forever."],
+  ["dist","circuit breaker","After N failures from a downstream service, stop calling it and fail fast. After a timeout, try a test call. From Michael Nygard's Release It!."],
+  ["dist","bulkhead","Isolate resources so one failing component can't sink the whole ship. Thread pools, connection pools, and rate limiters are all bulkheads."],
+  ["dist","message queue / pub-sub","Asynchronous communication between services. Producer sends a message; consumer picks it up later. Kafka, RabbitMQ, SQS."],
+  ["dist","backpressure","When the consumer is slower than the producer, slow the producer down. Without it, queues grow unbounded and systems OOM."],
+  ["dist","eventual consistency","In a distributed system, data will be consistent, just not right now. The trade-off for availability and partition tolerance."],
+  ["dist","CAP theorem","A distributed system can guarantee at most two of Consistency, Availability, Partition tolerance. In practice you're choosing between C and A during a partition."],
+
+  ["db","ACID","Atomicity, Consistency, Isolation, Durability. The guarantees a transaction gives you."],
+  ["db","transaction","A group of operations that either all succeed or all fail. No half-done states."],
+  ["db","migration","A script that changes the database schema. Version-controlled. Never hand-edit prod databases."],
+  ["db","index","A data structure that speeds up lookups at the cost of slower writes. Like a book's index: faster to find, but takes space."],
+  ["db","connection pool","A cache of reusable database connections. Opening a connection per request kills performance."],
+  ["db","N+1 query problem","Loading N items and then running one query per item instead of one batch query. The #1 performance bug in ORM-heavy code."],
+  ["db","normalization","Structuring data to avoid redundancy. 3NF is usually enough; don't obsess over higher forms."],
+
+  ["api","REST","An architectural style for APIs using HTTP methods (GET, POST, PUT, DELETE) on resources (URLs)."],
+  ["api","GraphQL","A query language that lets clients request exactly the fields they need. One endpoint, client-driven responses. Trade-off: shifts complexity to the server."],
+  ["api","gRPC","A high-performance RPC framework using Protocol Buffers and HTTP/2. Strongly typed contracts, binary serialization, streaming support."],
+  ["api","endpoint","A URL plus HTTP method that does one thing. `GET /users` and `POST /users` are different endpoints."],
+  ["api","status code","2xx = success, 3xx = redirect, 4xx = you screwed up, 5xx = server screwed up."],
+  ["api","idempotency key","A unique token sent by the client so retrying a request doesn't create duplicates. Essential for payments."],
+  ["api","pagination","Splitting large result sets into pages. Offset-based (`?page=3`) or cursor-based (`?after=abc123`). Cursor-based survives insertions."],
+  ["api","rate limiting","Capping how many requests a client can make in a time window. Protects against abuse and accidents."],
+  ["api","webhook","A URL your system calls when an event happens. The inverse of an API call: you don't poll, they push."],
+
+  ["obs","log","A timestamped string recording what happened. Structured (JSON) beats unstructured (\"something broke\")."],
+  ["obs","metric","A numeric measurement over time (request count, error rate, latency). Aggregatable and cheap."],
+  ["obs","trace","A record of a single request's journey through all services. Shows where time was spent."],
+  ["obs","SLO","Service Level Objective. A target for reliability, e.g. 99.9% of requests succeed. The number you design to."],
+  ["obs","SLI","Service Level Indicator. The actual measurement, e.g. current success rate = 99.87%. The number you actually hit."],
+  ["obs","SLA","Service Level Agreement. A contractual promise with consequences. The number you're legally on the hook for."],
+  ["obs","error budget","The gap between your SLO and perfection. A 99.9% SLO leaves about 43 minutes a month. When it's burned, freeze features and fix reliability."],
+  ["obs","alert","A notification that a metric breached a threshold. Should require human action, otherwise it's noise."],
+
+  ["linux","shell","The command-line interpreter (bash, zsh, fish). Your primary interface to the OS as an engineer."],
+  ["linux","stdin / stdout / stderr","Three standard streams: input, output, error. Everything in Unix pipes composes through these."],
+  ["linux","pipe","Send stdout of one command to stdin of another. `cat logs.txt | grep ERROR | wc -l`"],
+  ["linux","exit code","`0` = success, non-zero = failure. Check `$?` after a command."],
+  ["linux","environment variable","A key-value pair passed to processes at startup. Config that changes between deploys lives here, not in code."],
+  ["linux","signal","A message to a process: SIGTERM (please stop), SIGKILL (die now), SIGHUP (reload config)."],
+  ["linux","process","A running program. Has a PID, an exit code, and a parent process. Zombie processes = the parent didn't wait()."],
+  ["linux","daemon","A background process (server, worker). Runs detached from your terminal."],
+  ["linux","Docker image","A read-only template with everything needed to run an app: code, runtime, libs."],
+  ["linux","Docker container","A running instance of an image. Isolated from the host and other containers. Destroy containers, keep images."],
+  ["linux","Dockerfile","A script that builds an image. Each line creates a layer; change a layer and everything below it rebuilds."],
+
+  ["sec","authn","Authentication. Who are you? (login, password, token, SSO)"],
+  ["sec","authz","Authorization. What are you allowed to do? (roles, permissions, policies)"],
+  ["sec","principle of least privilege","Give only the access needed to do the job, and no more."],
+  ["sec","XSS","Cross-Site Scripting. Injecting scripts that run in another user's browser. Sanitize user input."],
+  ["sec","SQL injection","Injecting SQL into an input field. Use parameterized queries, always."],
+  ["sec","CSRF","Cross-Site Request Forgery. Tricking a logged-in user into performing an action on your site. Use CSRF tokens."],
+  ["sec","CORS","Cross-Origin Resource Sharing. Controls which origins can access a resource. Not a security boundary, but often confused for one."],
+  ["sec","JWT","JSON Web Token. A signed, base64-encoded JSON object used for stateless auth. Validate the signature, check the expiry, trust the contents."],
+  ["sec","OAuth / OIDC","OAuth 2.0 is a framework for delegated authorization. OIDC adds an identity layer for authentication. Paired under \"Sign in with Google/GitHub.\""],
+  ["sec","TLS / mTLS","TLS encrypts data in transit. mTLS adds mutual authentication, both sides prove identity with certificates."],
+  ["sec","hashing vs encryption","Hashing is one-way; use it for passwords. Encryption is two-way; use it for data you need to read later. Never encrypt passwords; never hash credit card numbers."],
+  ["sec","salt","Random bytes added to a password before hashing. Makes every hash unique even for identical passwords, defeating rainbow tables."],
+
+  ["career","rubber duck debugging","Explaining your problem to an inanimate object and finding the answer mid-explanation."],
+  ["career","technical writing","Writing that explains how something works. Key principle: lower expectations, the reader is busy, distracted, and doesn't care as much as you do."],
+  ["career","XY problem","Asking about your attempted solution (Y) instead of the actual problem (X). Always lead with the problem."],
+  ["career","bus factor","How many people need to get hit by a bus before the project is dead. A bus factor of 1 is a risk."],
+  ["career","bikeshedding","Spending disproportionate time on trivial details. Named after a committee that spent more time on the bike shed color than reactor safety."]
+];
+
+const READS = [
+  ["git","A Note About Git Commit Messages","Tim Pope","50/72 rule, imperative mood, what goes in the body.","https://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html"],
+  ["sdlc","The Twelve-Factor App","Adam Wiggins / Heroku","A methodology for portable, cloud-ready SaaS apps.","https://12factor.net/"],
+  ["sdlc","Design Docs at Google","Malte Ubl","What goes in a design doc and how the process actually works.","https://www.industrialempathy.com/posts/design-docs-at-google/"],
+  ["sdlc","The Joel Test","Joel Spolsky","12 yes/no questions to evaluate a software team.","https://www.joelonsoftware.com/2000/08/09/the-joel-test-12-steps-to-better-code/"],
+  ["review","Google Engineering Practices: Code Review","Google","The practical standard for what reviewers look for.","https://google.github.io/eng-practices/"],
+  ["test","The Practical Test Pyramid","Martin Fowler","A hands-on walkthrough of the test pyramid with examples.","https://martinfowler.com/articles/practical-test-pyramid.html"],
+  ["test","Mocks Aren't Stubs","Martin Fowler","The definitive taxonomy of test doubles.","https://martinfowler.com/articles/mocksArentStubs.html"],
+  ["arch","The Law of Leaky Abstractions","Joel Spolsky","All non-trivial abstractions leak.","https://www.joelonsoftware.com/2002/11/11/the-law-of-leaky-abstractions/"],
+  ["arch","Things You Should Never Do, Part I","Joel Spolsky","Why rewriting from scratch is the worst strategic mistake.","https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/"],
+  ["arch","Two Hard Things","Martin Fowler","Cache invalidation and naming things.","https://martinfowler.com/bliki/TwoHardThings.html"],
+  ["arch","No Silver Bullet","Fred Brooks","Essential versus accidental complexity.","http://www.cs.unc.edu/techreports/86-020.pdf"],
+  ["arch","Choose Boring Technology","Dan McKinley","You get about three innovation tokens per project.","https://mcfunley.com/choose-boring-technology"],
+  ["arch","You Are Not Google","Bradfield CS","Don't cargo-cult Big Tech architectures.","https://blog.bradfieldcs.com/you-are-not-google-84912cf44afb"],
+  ["dist","Fallacies of Distributed Computing","L. Peter Deutsch / Sun","Eight assumptions that all prove false.","https://web.archive.org/web/19991008110904/http://java.sun.com:80/people/jag/Fallacies.html"],
+  ["dist","I Test in Prod","Charity Majors","Once you deploy, you're testing systems, not code.","https://increment.com/testing/i-test-in-production/"],
+  ["dist","The Free Lunch Is Over","Herb Sutter","The end of free CPU clock-speed scaling.","http://gotw.ca/publications/concurrency-ddj.htm"],
+  ["dist","Latency Numbers Every Programmer Should Know","Jeff Dean / Google","L1 0.5ns, memory 100ns, disk seek 10ms. Internalize these.","https://brenocon.com/dean_perf.html"],
+  ["api","Semantic Versioning 2.0.0","semver.org","MAJOR.MINOR.PATCH, and when to bump each.","https://semver.org/"],
+  ["obs","How Complex Systems Fail","Richard Cook","18 points on why complex systems break.","https://stuff.mit.edu/afs/athena/course/2/2.75/resources/random/How%20Complex%20Systems%20Fail.pdf"],
+  ["linux","The Absolute Minimum About Unicode","Joel Spolsky","There is no such thing as plain text.","https://www.joelonsoftware.com/2003/10/08/the-absolute-minimum-every-software-developer-absolutely-positively-must-know-about-unicode-and-character-sets-no-excuses/"],
+  ["career","The Three Virtues of a Programmer","Larry Wall","Laziness, impatience, hubris.","https://threevirtues.dev/"],
+  ["career","Teach Yourself Programming in Ten Years","Peter Norvig","Real expertise takes deliberate practice over years.","https://norvig.com/21-days.html"],
+  ["career","Don't Call Yourself A Programmer","Patrick McKenzie","Frame yourself by business value, not technical activity.","https://web.archive.org/web/20140704202849/http://www.kalzumeus.com/2011/10/28/dont-call-yourself-a-programmer/"],
+  ["career","Maker's Schedule, Manager's Schedule","Paul Graham","Makers need half-day blocks; one meeting can blow an afternoon.","https://www.paulgraham.com/makersschedule.html"]
+];
+
+/* ---------- helpers ---------- */
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const code = s => esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+function hexA(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;}
+
+/* ---------- curve ---------- */
+(function buildCurve(){
+  const W=1000,padX=64,padTop=58,baseY=372;
+  const zMin=-3.2,zMax=3.2;
+  const g=z=>Math.exp(-0.5*z*z);
+  const X=z=>padX+(z-zMin)/(zMax-zMin)*(W-2*padX);
+  const Y=z=>baseY-g(z)*(baseY-padTop);
+
+  // gaussian path
+  let d="";
+  for(let z=zMin;z<=zMax+1e-9;z+=0.04){d+=(d?"L":"M")+X(z).toFixed(1)+" "+Y(z).toFixed(1)+" ";}
+  const area=`M${X(zMin)} ${baseY} `+d.replace(/^M/,"L")+`L${X(zMax)} ${baseY} Z`;
+
+  // gradient stops mapped across plotted range
+  const off=z=>((z-zMin)/(zMax-zMin)*100).toFixed(1);
+  const stops=[[-2.6,"s-innov"],[-1.5,"s-early"],[-0.5,"s-emaj"],[0.5,"s-lmaj"],[2.0,"s-lag"]]
+    .map(([z,k])=>`<stop offset="${off(z)}%" stop-color="${STAGES[k.split('-')[1]].color}"/>`).join("");
+
+  // stage bands info
+  const bands=[
+    ["innov",-3.2,-2],["early",-2,-1],["emaj",-1,0],["lmaj",0,1],["lag",1,3.2]
+  ];
+  let dividers="",labels="";
+  [-2,-1,0,1].forEach(z=>{dividers+=`<line class="divider" x1="${X(z)}" y1="${Y(z)}" x2="${X(z)}" y2="${baseY}"/>`;});
+  bands.forEach(([k,a,b])=>{
+    const cx=X((a+b)/2);
+    labels+=`<text class="stage-name" text-anchor="middle" x="${cx}" y="${baseY+26}" fill="${STAGES[k].color}">${STAGES[k].name}</text>`;
+    labels+=`<text class="stage-pct" text-anchor="middle" x="${cx}" y="${baseY+43}">${STAGES[k].pct}</text>`;
+  });
+
+  // markers: dot + name label directly on the curve (no number/legend lookup)
+  const SHORT={1:"Agile",2:"SOA",3:"Cloud",4:"DevOps",5:"K8s",6:"Microservices",7:"ML Eng.",8:"AI & Agents"};
+  let marks="";
+  ERAS.forEach(e=>{
+    const x=X(e.z),y=Y(e.z),c=STAGES[e.stage].color,ly=y-16;
+    marks+=`<g class="mk" data-num="${e.num}">
+      <line class="lead" x1="${x}" y1="${(y-7).toFixed(1)}" x2="${x}" y2="${(ly+3).toFixed(1)}" stroke="${c}"/>
+      <circle class="dot" cx="${x}" cy="${y}" r="5.5" fill="${c}"/>
+      <text class="mk-label" x="${x}" y="${ly.toFixed(1)}" text-anchor="middle">${esc(SHORT[e.num])}</text>
+      <circle cx="${x}" cy="${y}" r="18" fill="transparent" class="hit" style="cursor:pointer"/>
+    </g>`;
+  });
+
+  // baseline + y-axis label
+  const axis=`<line x1="${padX-8}" y1="${baseY}" x2="${W-padX+8}" y2="${baseY}" stroke="var(--line-strong)" stroke-width="1.5"/>`;
+  const ymid=(padTop+baseY)/2;
+  const yaxis=`<text class="axis-y" x="20" y="${ymid}" text-anchor="middle" transform="rotate(-90 20 ${ymid})">share of adopters &#8594;</text>`;
+
+  document.getElementById("curveSvg").innerHTML=`
+    <defs><linearGradient id="curveGrad" x1="0" y1="0" x2="1" y2="0">${stops}</linearGradient></defs>
+    <path d="${area}" fill="url(#curveGrad)" opacity="0.22" id="curveArea"/>
+    ${dividers}
+    ${axis}
+    ${yaxis}
+    <path class="gpath" id="curveLine" d="${d}"/>
+    ${labels}
+    ${marks}`;
+
+  // draw animation + marker reveal
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const line=document.getElementById("curveLine");
+  const len=line.getTotalLength();
+  const area2=document.getElementById("curveArea");
+  if(reduce){
+    document.querySelectorAll(".mk").forEach(m=>m.classList.add("in"));
+  }else{
+    line.style.strokeDasharray=len;line.style.strokeDashoffset=len;
+    area2.style.opacity="0";
+    const io=new IntersectionObserver((ents,obs)=>{
+      ents.forEach(en=>{if(!en.isIntersecting)return;
+        line.style.transition="stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1)";
+        line.style.strokeDashoffset="0";
+        setTimeout(()=>{area2.style.transition="opacity 1s";area2.style.opacity="0.22";},500);
+        document.querySelectorAll(".mk").forEach((m,i)=>setTimeout(()=>m.classList.add("in"),900+i*90));
+        obs.disconnect();
+      });
+    },{threshold:.3});
+    io.observe(document.getElementById("curveSvg"));
+  }
+
+  // tooltip
+  const tip=document.getElementById("curveTip");
+  const shell=document.querySelector("#curveSvg").parentElement;
+  document.querySelectorAll(".mk").forEach(m=>{
+    const e=ERAS.find(x=>x.num==m.dataset.num);
+    const show=ev=>{
+      const r=shell.getBoundingClientRect();
+      tip.style.left=(ev.clientX-r.left)+"px";
+      tip.style.top=(ev.clientY-r.top)+"px";
+      tip.innerHTML=`<b>${esc(e.name)}</b><br>${e.start}&ndash;${e.present?e.peakEnd:"now"} &middot; <span class="tip-st">${esc(STAGES[e.stage].name)}</span>`;
+      tip.style.opacity="1";
+    };
+    m.addEventListener("mouseenter",show);
+    m.addEventListener("mousemove",show);
+    m.addEventListener("mouseleave",()=>tip.style.opacity="0");
+    m.addEventListener("click",()=>document.getElementById("timeline").scrollIntoView({behavior:"smooth"}));
+  });
+})();
+
+/* ---------- timeline ---------- */
+(function buildTimeline(){
+  const T0=2006,T1=2026,span=T1-T0;
+  const pos=y=>((y-T0)/span*100);
+  // axis ticks (prepend so the playhead element already in #tlTicks survives)
+  document.getElementById("tlTicks").insertAdjacentHTML("afterbegin",
+    [2006,2010,2014,2018,2022,2026].map(y=>`<span style="left:${pos(y)}%">${y}</span>`).join(""));
+  // gridlines
+  const grid=[2010,2014,2018,2022].map(y=>`<div class="grid-line" style="left:${pos(y)}%"></div>`).join("");
+
+  document.getElementById("tlRows").innerHTML=ERAS.map(e=>{
+    const c=STAGES[e.stage].color;
+    const left=pos(e.start), solidW=pos(e.peakEnd)-pos(e.start);
+    const fadeW=e.present?(pos(T1)-pos(e.peakEnd)):0;
+    const full=!e.present?"full":"";
+    const totalW=solidW+fadeW;
+    const barWrap=`<div class="bar" style="left:${left}%;width:${totalW}%;">
+        <div class="bar-solid ${full}" style="width:${(solidW/totalW*100)}%;background:${c};"><span class="bnum">${e.num}</span></div>
+        ${fadeW>0?`<div class="bar-fade" style="width:${(fadeW/totalW*100)}%;background:${c};"></div>`:""}
+      </div>`;
+    const quote=e.quote?`<p class="tl-quote" style="color:${c}">${esc(e.quote)}</p>`:"";
+    return `<div class="tl-row">
+      <div class="tl-meta">
+        <div class="mhead"><span class="tl-no">${String(e.num).padStart(2,"0")}</span><span class="tl-name">${esc(e.name)}</span></div>
+        <div class="tl-years">${e.start} &ndash; ${e.present?"present":e.peakEnd}</div>
+        <span class="badge" style="background:${hexA(c,.14)};color:${c}">${esc(e.status)}</span>
+        <p class="tl-desc">${esc(e.desc)}</p>
+        ${quote}
+      </div>
+      <div class="tl-track">${grid}<div class="play-seg"></div>${barWrap}</div>
+    </div>`;
+  }).join("");
+
+  // tag each row with its start year for the scroll playhead
+  document.querySelectorAll("#tlRows .tl-row").forEach((r,i)=>r.dataset.start=ERAS[i].start);
+
+  // reveal
+  const io=new IntersectionObserver((ents)=>{
+    ents.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target);}});
+  },{threshold:.2});
+  document.querySelectorAll(".tl-row").forEach(r=>io.observe(r));
+})();
+
+/* ---------- glossary ---------- */
+(function buildGlossary(){
+  const catName=Object.fromEntries(CATS);
+  const groupsEl=document.getElementById("glGroups");
+  const total=GLOSSARY.length;
+
+  // chips
+  let chipsHtml=`<button class="chip active" data-cat="all">All <span style="opacity:.6">${total}</span></button>`;
+  CATS.forEach(([k,n])=>{
+    const ct=GLOSSARY.filter(g=>g[0]===k).length;
+    chipsHtml+=`<button class="chip" data-cat="${k}">${esc(n)} <span style="opacity:.6">${ct}</span></button>`;
+  });
+  document.getElementById("glChips").innerHTML=chipsHtml;
+
+  // groups
+  groupsEl.innerHTML=CATS.map(([k,n])=>{
+    const terms=GLOSSARY.filter(g=>g[0]===k).map(g=>
+      `<article class="term" data-text="${esc((g[1]+" "+g[2]).toLowerCase())}">
+        <h4>${esc(g[1])}</h4><p>${code(g[2])}</p></article>`).join("");
+    const reads=READS.filter(r=>r[0]===k);
+    const readsHtml=reads.length?`<div class="reads-title">Canon &middot; further reading</div>
+      <div class="reads">${reads.map(r=>
+        `<div class="read"><span class="rk">&#9656;</span><div><a href="${r[4]}" target="_blank" rel="noopener">${esc(r[1])}</a> <span class="ra">${esc(r[2])}</span><br><span class="rn">${esc(r[3])}</span></div></div>`
+      ).join("")}</div>`:"";
+    return `<div class="gl-group" data-cat="${k}">
+      <h3>${esc(n)} <span class="gc">${GLOSSARY.filter(g=>g[0]===k).length} terms</span></h3>
+      <div class="gl-grid">${terms}</div>
+      ${readsHtml}
+    </div>`;
+  }).join("");
+
+  const countEl=document.getElementById("glCount");
+  const emptyEl=document.getElementById("glEmpty");
+  const searchEl=document.getElementById("glSearch");
+  let activeCat="all";
+
+  function apply(){
+    const q=searchEl.value.trim().toLowerCase();
+    let visible=0;
+    document.querySelectorAll(".gl-group").forEach(grp=>{
+      const catMatch=(activeCat==="all"||grp.dataset.cat===activeCat);
+      let groupVisible=0;
+      grp.querySelectorAll(".term").forEach(t=>{
+        const ok=catMatch && (!q || t.dataset.text.includes(q));
+        t.classList.toggle("hide",!ok);
+        if(ok){groupVisible++;visible++;}
+      });
+      grp.classList.toggle("hide",groupVisible===0);
+      // while actively filtering, force-reveal visible groups so none stay stuck mid-animation
+      if((q||activeCat!=="all")&&groupVisible>0) grp.classList.add("shown");
+      // hide reads when searching
+      const rt=grp.querySelector(".reads-title"), rd=grp.querySelector(".reads");
+      if(rt&&rd){const hideReads=!!q||!catMatch;rt.classList.toggle("hide",hideReads);rd.classList.toggle("hide",hideReads);}
+    });
+    countEl.textContent=visible+" of "+total+" terms";
+    emptyEl.style.display=visible===0?"block":"none";
+  }
+
+  // staggered reveal of category groups on scroll-in
+  const grevel=new IntersectionObserver((ents)=>{
+    ents.forEach(en=>{if(en.isIntersecting) en.target.classList.add("shown");});
+  },{threshold:.12});
+  document.querySelectorAll(".gl-group").forEach(g=>grevel.observe(g));
+
+  document.getElementById("glChips").addEventListener("click",e=>{
+    const btn=e.target.closest(".chip");if(!btn)return;
+    document.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));
+    btn.classList.add("active");activeCat=btn.dataset.cat;apply();
+  });
+  searchEl.addEventListener("input",apply);
+  apply();
+})();
+
+/* ---------- what to watch next: clickable index + featured detail ---------- */
+(function buildNext(){
+  const items=[
+    {n:"N1",t:"Context engineering",d:"Getting the right information, tools, and memory in front of a model at the right moment. The new craft beneath every capable agent."},
+    {n:"N2",t:"AI-native development",d:"Patterns for building software where the model is a first-class component, not a bolt-on feature."},
+    {n:"N3",t:"Reliability for non-deterministic systems",d:"Testing, evaluating, and operating systems whose output is never quite the same twice."},
+    {n:"N4",t:"Green IT & sustainability",d:"The energy and carbon cost of compute moving from a footnote to a design constraint."},
+    {n:"N5",t:"The unknown unknowns",d:"The most important prediction is admitting what practitioners have not yet identified as critical. The next twenty years live here."}
+  ];
+  const idx=document.getElementById("nextIndex"), det=document.getElementById("nextDetail");
+  if(!idx||!det) return;
+  const render=it=>`<div class="nd-no">${it.n}</div><h3 class="nd-title">${esc(it.t)}</h3><p class="nd-desc">${esc(it.d)}</p>`;
+  idx.innerHTML=items.map((it,i)=>
+    `<li><button class="nx-pick" data-i="${i}" aria-current="${i===0}"><span class="nx-no">${it.n}</span><span>${esc(it.t)}</span></button></li>`).join("");
+  det.innerHTML=render(items[0]);
+  const picks=[...idx.querySelectorAll(".nx-pick")];
+  let current=0;
+  function show(i){
+    if(i===current) return;
+    current=i;
+    picks.forEach((p,j)=>p.setAttribute("aria-current", j===i));
+    det.style.opacity="0";
+    setTimeout(()=>{ det.innerHTML=render(items[i]); det.style.opacity="1"; },160);
+  }
+  picks.forEach(p=>p.addEventListener("click",()=>show(+p.dataset.i)));
+})();
+
+/* ---------- hero load + hero bg curve ---------- */
+(function(){
+  // hero bg: logistic S-curve (cumulative adoption over time) — the diffusion symbol
+  const p=document.getElementById("heroCurve");
+  if(p){let d="";const L=t=>1/(1+Math.exp(-t));
+    for(let t=-6;t<=6;t+=0.08){const x=40+(t+6)/12*520; const y=360-L(t)*300;d+=(d?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)+" ";}
+    p.setAttribute("d",d);}
+  // staggered hero reveal
+  document.querySelectorAll(".hero .anim").forEach((el,i)=>{
+    setTimeout(()=>el.classList.add("go"),120+i*130);
+  });
+})();
+
+/* ---------- background field + unified scroll handler ---------- */
+(function(){
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const small=matchMedia("(max-width:760px)");
+  const progress=document.getElementById("progress");
+  const bgfield=document.getElementById("bgfield");
+  const bghue=document.getElementById("bghue");
+  const heroBg=document.querySelector(".hero-bg");
+  const tl=document.querySelector(".tl");
+  const axYear=document.getElementById("axYear");
+  const rows=[...document.querySelectorAll("#tlRows .tl-row")];
+  // scroll-spy: map nav links to their sections
+  const navLinks=[...document.querySelectorAll(".navlinks a")];
+  const sections=navLinks.map(a=>document.getElementById(a.dataset.sec)).filter(Boolean);
+
+  // interpolate across the five adoption-stage colors by scroll fraction
+  const STAGECOLS=[[199,66,31],[206,138,42],[111,138,54],[30,94,90],[88,107,121]];
+  function hueAt(f){
+    const n=STAGECOLS.length-1, x=Math.max(0,Math.min(1,f))*n, i=Math.min(n-1,Math.floor(x)), t=x-i;
+    const a=STAGECOLS[i], b=STAGECOLS[i+1];
+    const c=a.map((v,k)=>Math.round(v+(b[k]-v)*t));
+    return `rgba(${c[0]},${c[1]},${c[2]},.05)`;
+  }
+
+  let ticking=false;
+  function frame(){
+    ticking=false;
+    const y=window.scrollY, vh=window.innerHeight;
+    const docH=document.documentElement.scrollHeight-vh;
+    const sf=docH>0?Math.min(1,y/docH):0;
+    progress.style.transform=`scaleX(${sf})`;
+
+    // section hue-drift: warm (innovator) -> cool (laggard) across the whole scroll
+    if(bghue) bghue.style.setProperty("--huecolor",hueAt(sf));
+
+    if(!reduce && !small.matches){
+      // NB: do not parallax #bgfield. It is sized just outside the viewport (inset:-14%);
+      // translating it slides its own top edge into view as a horizontal seam.
+      if(heroBg)  heroBg.style.transform=`translateY(${(y*0.28).toFixed(1)}px)`;
+    }
+
+    if(tl){
+      const r=tl.getBoundingClientRect();
+      let play=((vh*0.62)-r.top)/r.height;        // 0 as the timeline arrives, 1 as it leaves
+      play=Math.max(0,Math.min(1,play));
+      tl.style.setProperty("--play",play.toFixed(4));
+      const curYear=2006+play*20;
+      if(axYear) axYear.textContent=Math.round(curYear);
+      rows.forEach(rw=>rw.classList.toggle("reached", curYear>=(+rw.dataset.start)-0.01));
+    }
+
+    // current-section indicator: the last section whose top has passed the upper third
+    let active=-1;
+    sections.forEach((s,i)=>{ if(s.getBoundingClientRect().top<=vh*0.34) active=i; });
+    navLinks.forEach((a,i)=>a.classList.toggle("active",i===active));
+  }
+  function onScroll(){ if(!ticking){ticking=true; requestAnimationFrame(frame);} }
+  addEventListener("scroll",onScroll,{passive:true});
+  addEventListener("resize",onScroll,{passive:true});
+  frame();
+})();
+</script>
+</body>
+</html>
